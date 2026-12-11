@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>About: England &amp; Wales commuting megaregions</title>
+<style>
+  body { background: #0b0e14; color: #e2e8f0; font: 16px/1.6 system-ui, -apple-system, sans-serif; margin: 0; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 20px 80px; }
+  a { color: #38bdf8; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid #1e293b; }
+  h3 { font-size: 16px; margin: 22px 0 6px; color: #cbd5e1; }
+  p, li { color: #cbd5e1; }
+  .lede { color: #94a3b8; font-size: 17px; }
+  .nav { margin-bottom: 24px; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1e293b; vertical-align: top; }
+  th { color: #94a3b8; font-weight: 600; }
+  code { background: #111622; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+  .note { background: #111622; border-left: 3px solid #38bdf8; padding: 10px 14px; border-radius: 4px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="nav"><a href="./index.html">← Back to the map</a></div>
+
+  <h1>England &amp; Wales commuting megaregions, 2021</h1>
+  <p class="lede">A map of where people in England and Wales live and work, grouped into 22 "megaregions": clusters of local areas that commute mostly between themselves. Each dot is 100 commuters travelling along a real census flow.</p>
+
+  <h2>What you are looking at</h2>
+  <ul>
+    <li><b>Coloured areas</b> are megaregions. Each is a set of small neighbourhoods (MSOAs, about 7,000 across England and Wales) that trade commuters with each other more than with anyone else.</li>
+    <li><b>Dots</b> are commuters. One dot = 100 commuters. They travel along the flow from where a commuter lives to where they work, drawn as a curve.</li>
+    <li><b>The header figure</b> is the share of commuters whose home and workplace fall in the same megaregion.</li>
+    <li><b>Click a region</b> (on the map or in the list) to see its internal commuters and its inflow and outflow.</li>
+    <li><b>All flows / Crossing a boundary</b> switches between every flow and only flows that cross from one megaregion into another.</li>
+  </ul>
+
+  <h2>How the regions are made</h2>
+  <ol>
+    <li><b>Start from real census flows.</b> ONS Census 2021 (table ODWP01EW) counts how many people commute from each home MSOA to each workplace MSOA.</li>
+    <li><b>Drop some trips.</b> Trips within the same MSOA are removed, as are trips of 160 km or more. These are the same rules the US Automatic Knowledge project uses, scaled to the UK (its cutoff is 262 km).</li>
+    <li><b>Cluster the network.</b> The Leiden community-detection algorithm groups MSOAs so that flows inside a group are dense and flows between groups are sparse. Each flow is weighted by its commuter count.</li>
+    <li><b>Check stability.</b> The clustering is re-run 10 times with different random starts. An MSOA counts as stable if it lands in the same group at least 9 times out of 10. Currently 80.3% do.</li>
+    <li><b>Draw and name.</b> MSOA boundaries are merged into one outline per group. Each group is named after the local authority that receives the most commuters from inside it. Where that is a London borough, the group is named "London".</li>
+  </ol>
+
+  <h2>Data sources</h2>
+  <table>
+    <tr><th>Dataset</th><th>What it is</th><th>Used for</th></tr>
+    <tr><td>ONS Census 2021, ODWP01EW</td><td>Origin-destination commuting counts, MSOA to MSOA, England &amp; Wales. Full count of people in work, collected March 2021 (lockdown).</td><td>Flows and clustering</td></tr>
+    <tr><td>ONS MSOA (Dec 2021) boundaries, BSC V3</td><td>Super-generalised boundary polygons for 7,264 MSOAs.</td><td>Megaregion outlines</td></tr>
+    <tr><td>ONS MSOA (Dec 2021) population-weighted centroids</td><td>A single point per MSOA at the centre of its population.</td><td>Flow start and end points</td></tr>
+    <tr><td>ONS OA to LSOA to MSOA to LAD lookup (Dec 2021), v3</td><td>Maps each MSOA to its local authority.</td><td>Naming megaregions</td></tr>
+  </table>
+  <p>Scotland (Census 2022, National Records of Scotland) and Northern Ireland (NISRA) are not included yet. Their census years and geographies differ, so they need separate handling.</p>
+
+  <h2>Read the numbers carefully</h2>
+  <div class="note">
+    The header percentage uses commuters with a workplace in a different MSOA and under 160 km. Stay-at-home workers, same-MSOA commuters and very long trips are not in the denominator. Including them would change the share.
+  </div>
+  <ul>
+    <li><b>Census March 2021 was a lockdown census.</b> Working from home was far higher than normal, so the network shows fewer and shorter commutes than a typical year.</li>
+    <li><b>Counts, not jobs or population.</b> These are people who commute, not everyone who lives or works in the area.</li>
+    <li><b>Dots are a sample.</b> Only the larger flows are drawn, but every calculation uses all flows.</li>
+  </ul>
+
+  <h2>How it compares with the US</h2>
+  <p>The method follows <a href="https://automaticknowledge.org/megaregions/" target="_blank" rel="noopener">Automatic Knowledge's US commuting megaregions</a>, which covers 2017–2021 and is the inspiration for this project. The UK build is not a line-for-line copy, because the two countries publish different data. The main differences:</p>
+  <table>
+    <tr><th></th><th>US (Automatic Knowledge)</th><th>England &amp; Wales (this site)</th></tr>
+    <tr><td>Source</td><td>CTPP 2017–2021, an ACS five-year special tabulation</td><td>ONS Census 2021, full count (ODWP01EW)</td></tr>
+    <tr><td>Year</td><td>Pooled 2017–2021, straddles COVID</td><td>Single census day, March 2021 (lockdown)</td></tr>
+    <tr><td>Geography</td><td>Census tracts</td><td>MSOAs (about 7,300, fewer and larger)</td></tr>
+    <tr><td>Distance cutoff</td><td>262 km</td><td>160 km (scaled to UK size)</td></tr>
+    <tr><td>Estimates</td><td>ACS estimates with margins of error; flows weighted by estimate ÷ margin of error</td><td>Full counts with disclosure perturbation; flows weighted by count</td></tr>
+    <tr><td>Target number of regions</td><td>50</td><td>22 (resolution tuned to reach this)</td></tr>
+    <tr><td>Stability</td><td>85% of tracts in the same megaregion ≥ 9 of 10 runs</td><td>80.3% of MSOAs in the same megaregion ≥ 9 of 10 runs</td></tr>
+    <tr><td>Scale</td><td>About 104 million commuters on 3.86 million tract flows</td><td>About 13.6 million commuters on 1.72 million MSOA flows (after the filters above)</td></tr>
+    <tr><td>Stay-in-region share</td><td>Not stated as a number on the page (only "most commuters live and work in the same megaregion")</td><td>90.6% of commuters in the filtered network</td></tr>
+    <tr><td>Naming</td><td>County receiving the most commuters</td><td>Local authority receiving the most commuters (London boroughs combined as "London")</td></tr>
+    <tr><td>Work from home</td><td>Rose from 5.7% (2019) to 17.9% (2021)</td><td>Elevated by lockdown, so the network under-represents normal commuting</td></tr>
+  </table>
+
+  <h3>What the comparison shows</h3>
+  <ul>
+    <li><b>The UK has fewer, larger regions by design.</b> The UK run targets 22 regions, against 50 for the US. London alone holds about 1.8 million internal commuters.</li>
+    <li><b>Boundaries are similarly stable.</b> 80% (UK) and 85% (US) of units stay in the same region in at least 9 of 10 runs. We have not yet tested why the UK figure is lower. The main methodological difference is that the US weights flows by margin of error and the UK weights by count.</li>
+    <li><b>The census years are very different.</b> The UK flows show a single lockdown-affected year, while the US flows average five years that include the pandemic. Both understate normal commuting, the UK more sharply.</li>
+    <li><b>Long trips are cut at different distances.</b> The UK cutoff is 160 km against the US 262 km. We chose 160 km to scale the rule to a smaller country, but we have not tested how sensitive the regions are to it.</li>
+    <li><b>Naming differs.</b> The US uses counties, which are large and familiar. The UK uses local authorities, which are smaller, so London needed a special rule to avoid being named after one borough.</li>
+  </ul>
+  <p>A direct statistical comparison is not possible from what is published. The US page does not give a same-megaregion share as a number, and its per-region list is loaded by JavaScript, which this summary could not read. A like-for-like comparison would need the US flow data.</p>
+
+  <h2>Credits and licence</h2>
+  <p>Method inspired by <a href="https://automaticknowledge.org/megaregions/" target="_blank" rel="noopener">Automatic Knowledge</a>. Census data and boundaries © Office for National Statistics, licensed under the Open Government Licence v3.0. Map rendering is a custom canvas viewer; no mapping library is used.</p>
+  <p>Source code: <a href="https://github.com/Spiruel/uk-commuting-megaregions" target="_blank" rel="noopener">github.com/Spiruel/uk-commuting-megaregions</a></p>
+</main>
+</body>
+</html>

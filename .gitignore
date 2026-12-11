@@ -1,0 +1,6 @@
+# Raw ONS downloads (~1.2 GB). Regenerate with the steps in README.md.
+data/
+
+.DS_Store
+__pycache__/
+.venv/
